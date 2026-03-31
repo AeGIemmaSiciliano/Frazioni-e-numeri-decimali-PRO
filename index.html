@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Master Antonio Iemma - Completo PRO</title>
+    <style>
+        :root {
+            --primary: #4a90e2; --secondary: #f39c12; --success: #2ecc71;
+            --danger: #e74c3c; --bg: #f4f7f6; --text: #2c3e50; --accent: #9b59b6; --milli: #1abc9c;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .container { width: 95%; max-width: 900px; padding: 20px; text-align: center; }
+        .hidden { display: none !important; }
+        .header-container { display: flex; flex-direction: column; align-items: center; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .game-box { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; min-height: 520px; display: flex; flex-direction: column; align-items: center; width: 100%; box-sizing: border-box; }
+        
+        /* Menu */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; width: 100%; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; transition: 0.3s; border-bottom: 5px solid var(--primary); }
+        .card:hover { transform: translateY(-5px); }
+
+        /* Griglie Visive */
+        .grid-decimi { display: flex; width: 300px; height: 50px; border: 2px solid #333; margin: 20px auto; }
+        .cell-decimo { flex: 1; border: 1px solid #ccc; background: white; }
+        .grid-centesimi { display: grid; grid-template-columns: repeat(10, 1fr); width: 200px; height: 200px; border: 2px solid #333; margin: 20px auto; gap: 1px; background: #333;}
+        .cell-centesimo { background: white; }
+        .millesimi-container { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 500px; margin: 15px auto; }
+        .mille-block { width: 75px; height: 75px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.5px; background: #666; }
+        .mille-cell { background: white; }
+        
+        .filled { background-color: var(--primary) !important; }
+        .filled-alt { background-color: var(--accent) !important; }
+        .filled-milli { background-color: var(--milli) !important; }
+
+        /* Linea dei Numeri con Lente */
+        .line-wrapper { width: 90%; margin: 80px auto 40px; position: relative; height: 60px; }
+        .line-base { width: 100%; height: 4px; background: #333; position: absolute; top: 0; }
+        .tick { position: absolute; width: 1px; height: 10px; background: #bbb; top: 0; }
+        .tick.major { height: 25px; width: 3px; background: #333; }
+        .tick.medium { height: 18px; width: 2px; background: #666; }
+        .tick-label { position: absolute; top: 35px; transform: translateX(-50%); font-weight: bold; font-size: 0.8rem; }
+        .marker { position: absolute; width: 30px; height: 30px; background: var(--danger); border-radius: 50%; top: -15px; transform: translateX(-50%); cursor: grab; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); z-index: 10; }
+        
+        .zoom-lens {
+            position: absolute; top: -100px; transform: translateX(-50%);
+            width: 100px; height: 55px; background: white; border: 3px solid var(--primary);
+            border-radius: 12px; display: none; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: bold; color: var(--primary); z-index: 20;
+        }
+        .zoom-lens::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid var(--primary); }
+
+        /* Input area */
+        .input-area { display: flex; align-items: center; gap: 15px; margin-top: 15px; }
+        input { width: 90px; padding: 10px; font-size: 1.2rem; text-align: center; border: 2px solid #ddd; border-radius: 8px; }
+        .fraction-line { width: 60px; height: 2px; background: #333; margin: 5px 0; }
+        
+        button { padding: 12px 25px; font-size: 1.1rem; border-radius: 25px; border: none; cursor: pointer; font-weight: bold; margin-top: 20px; transition: 0.2s; }
+        .btn-check { background: var(--success); color: white; }
+        .btn-next { background: var(--secondary); color: white; }
+        .btn-back { position: absolute; left: 15px; top: 15px; background: #eee; padding: 5px 12px; border-radius: 10px; font-size: 0.8rem;}
+    </style>
+</head>
+<body>
+
+    <div id="menu-screen" class="container">
+        <div class="header-container">
+            <h1 class="main-title">Laboratorio Decimi, Centesimi e Millesimi PRO</h1>
+            <div class="author-tag">Master Antonio Iemma</div>
+        </div>
+        <div class="menu-grid">
+            <div class="card" onclick="startApp(1)"><h3>Decimi</h3><p>Griglia 1/10</p></div>
+            <div class="card" onclick="startApp(2)" style="border-bottom-color: var(--accent);"><h3>Centesimi</h3><p>Griglia 1/100</p></div>
+            <div class="card" onclick="startApp(3)" style="border-bottom-color: var(--milli);"><h3>Millesimi</h3><p>Griglia 1/1000</p></div>
+            <div class="card" onclick="startApp(4)" style="border-bottom-color: var(--danger);"><h3>La Linea</h3><p>Con Lente Zoom</p></div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="container hidden">
+        <div class="game-box">
+            <button class="btn-back" onclick="location.reload()">⬅ Menu</button>
+            <h2 id="title"></h2>
+            <div id="visual-area" style="width: 100%;"></div>
+            
+            <div id="input-ui" class="input-area">
+                <div style="display:flex; flex-direction:column; align-items:center;">
+                    <input type="number" id="num-in" placeholder="Num.">
+                    <div class="fraction-line"></div>
+                    <input type="number" id="den-in" readonly>
+                </div>
+                <div style="font-size: 2rem;">=</div>
+                <input type="text" id="dec-in" placeholder="0,000">
+            </div>
+
+            <div id="feedback" style="margin-top: 15px; font-weight: bold; min-height: 24px;"></div>
+            <button id="check-btn" class="btn-check" onclick="check()">Controlla ✅</button>
+            <button id="next-btn" class="btn-next hidden" onclick="generate()">Prossima ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        let mode = 0; let target = 0; let score = 0;
+
+        function startApp(m) {
+            mode = m;
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            generate();
+        }
+
+        function generate() {
+            const area = document.getElementById('visual-area');
+            const inputUI = document.getElementById('input-ui');
+            const feedback = document.getElementById('feedback');
+            area.innerHTML = ''; feedback.innerHTML = '';
+            document.getElementById('num-in').value = ''; 
+            document.getElementById('dec-in').value = '';
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('check-btn').classList.remove('hidden');
+            inputUI.classList.remove('hidden');
+
+            if (mode === 1) {
+                target = Math.floor(Math.random() * 9) + 1;
+                document.getElementById('title').innerText = "Rappresenta i Decimi";
+                document.getElementById('den-in').value = 10;
+                let html = '<div class="grid-decimi">';
+                for(let i=0; i<10; i++) html += `<div class="cell-decimo ${i < target ? 'filled' : ''}"></div>`;
+                area.innerHTML = html + '</div>';
+            } else if (mode === 2) {
+                target = Math.floor(Math.random() * 98) + 1;
+                document.getElementById('title').innerText = "Rappresenta i Centesimi";
+                document.getElementById('den-in').value = 100;
+                let html = '<div class="grid-centesimi">';
+                for(let i=0; i<100; i++) html += `<div class="cell-centesimo ${i < target ? 'filled-alt' : ''}"></div>`;
+                area.innerHTML = html + '</div>';
+            } else if (mode === 3) {
+                target = Math.floor(Math.random() * 998) + 1;
+                document.getElementById('title').innerText = "Rappresenta i Millesimi";
+                document.getElementById('den-in').value = 1000;
+                let html = '<div class="millesimi-container">';
+                for(let b=0; b<10; b++) {
+                    html += '<div class="mille-block">';
+                    for(let c=0; c<100; c++) html += `<div class="mille-cell ${(b*100+c) < target ? 'filled-milli' : ''}"></div>`;
+                    html += '</div>';
+                }
+                area.innerHTML = html + '</div>';
+            } else {
+                inputUI.classList.add('hidden');
+                target = (Math.floor(Math.random() * 1000) + 3000) / 1000;
+                document.getElementById('title').innerText = "Trascina con la Lente";
+                let html = `<p style='font-size:1.6rem; margin-bottom: 20px;'>Trova: <b>${target.toFixed(3).replace('.',',')}</b></p>`;
+                html += `<div class="line-wrapper"><div class="zoom-lens" id="lens">0,000</div><div class="line-base"></div>`;
+                for(let i=0; i<=100; i++) {
+                    let type = (i % 10 === 0) ? "major" : (i % 5 === 0 ? "medium" : "tick");
+                    html += `<div class="tick ${type}" style="left:${i}%"></div>`;
+                    if(i % 10 === 0) html += `<div class="tick-label" style="left:${i}%">${(3 + i/100).toFixed(1).replace('.',',')}</div>`;
+                }
+                html += `<div class="marker" id="marker" style="left:0%"></div></div>`;
+                area.innerHTML = html;
+                setupDrag();
+            }
+        }
+
+        function setupDrag() {
+            const marker = document.getElementById('marker');
+            const lens = document.getElementById('lens');
+            const line = document.querySelector('.line-wrapper');
+            let isDragging = false;
+            const update = (clientX) => {
+                let rect = line.getBoundingClientRect();
+                let pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+                marker.style.left = lens.style.left = pct + '%';
+                lens.innerText = (3 + pct / 100).toFixed(3).replace('.', ',');
+            };
+            marker.onmousedown = marker.ontouchstart = (e) => { isDragging = true; lens.style.display = 'flex'; e.preventDefault(); };
+            window.onmousemove = window.ontouchmove = (e) => { if(isDragging) update(e.touches ? e.touches[0].clientX : e.clientX); };
+            window.onmouseup = window.ontouchend = () => { isDragging = false; lens.style.display = 'none'; };
+        }
+
+        function check() {
+            const f = document.getElementById('feedback');
+            let ok = false;
+            if(mode === 4) {
+                let val = 3 + (parseFloat(document.getElementById('marker').style.left) / 100);
+                ok = Math.abs(val - target) < 0.005;
+            } else {
+                const num = parseInt(document.getElementById('num-in').value);
+                const dec = document.getElementById('dec-in').value.replace(',', '.');
+                ok = (num === target && Math.abs(parseFloat(dec) - (target/document.getElementById('den-in').value)) < 0.0001);
+            }
+            if(ok) {
+                f.innerHTML = "🌟 Bravissimo!"; f.style.color = "var(--success)";
+                score++;
+                document.getElementById('check-btn').classList.add('hidden');
+                document.getElementById('next-btn').classList.remove('hidden');
+                if(window.parent && window.parent.postMessage) window.parent.postMessage({type: 'setScore', score: score}, '*');
+            } else { f.innerHTML = "❌ Riprova!"; f.style.color = "var(--danger)"; }
+        }
+    </script>
+</body>
+</html>
